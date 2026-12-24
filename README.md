@@ -12,7 +12,7 @@ Pipe vibration → Piezoelectric accelerometer → Signal conditioner → ADC �
 
 Recorded pipe vibration → Programmable ASIC (emulated ADC over SPI) → FPGA leak detector → Leak classification
 
-## Purpose for this build
+## Background
 
 GASLEAD is an autonomous clamp-on system that detects gas leaks through passive vibration monitoring.
 
