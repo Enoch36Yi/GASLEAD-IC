@@ -22,4 +22,10 @@ When we induced a leak ourselves, I could go back through the recording and see 
 
 GASLEAD collects vibration data at 2 million samples per second. Our software made a decision every 30 seconds, or once every 60 million samples. I wanted to see if I could get the time from opening the valve to the first alarm down to **under 1 second**.
 
-In `Detector/`, I’m implementing the 2–4 kHz band power calculation in Verilog so I can test shorter decision windows during acquisition. The idea behind `ASIC/` is that I should be able to unplug the ADC, plug in the emulator and run those same 30 seconds of data through my detector as many times as I’d like.
+# Detector
+
+In `Detector/`, I’m implementing the 2–4 kHz band power calculation in Verilog so I can test shorter decision windows during acquisition. 
+
+# ASIC
+
+The idea behind `ASIC/` is that I should be able to unplug the ADC, plug in the emulator and run those same 30 seconds of data through my detector as many times as I’d like.
