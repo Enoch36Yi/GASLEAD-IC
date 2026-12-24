@@ -24,8 +24,8 @@ GASLEAD collects vibration data at 2 million samples per second. Our software ma
 
 # Detector
 
-In `Detector/`, I’m implementing the 2–4 kHz band power calculation in Verilog so I can test shorter decision windows during acquisition. 
+In [Detector] , I’m implementing the 2–4 kHz band power calculation in Verilog so I can test shorter decision windows during acquisition. 
 
 # ASIC
 
-The idea behind `ASIC/` is that I should be able to unplug the ADC, plug in the emulator and run those same 30 seconds of data through my detector as many times as I’d like.
+The idea behind [ASIC] is that I should be able to unplug the ADC, plug in the emulator and run those same 30 seconds of data through my detector as many times as I’d like.
