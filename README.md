@@ -33,7 +33,7 @@ Pipe vibration → Piezoelectric accelerometer → Signal conditioner → ADC �
        │          ↓                        │
        │   ─── Filtered Samples ───────    │
        │          ↓                        │
-       │   Energy Accumulator         ✅   │
+       │   [Energy Accumulator](FPGA/energy-accumulator/README)         ✅   │
        │          ↓                        │
        │   Frame Accumulator          🔨   │
        │          ↓                        │
