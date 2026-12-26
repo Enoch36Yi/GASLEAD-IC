@@ -5,7 +5,7 @@ This repo contains the IC designs I’m working on for GASLEAD. I’m writing th
 ## Current Status
 **Finished**
 
-<a href="./FPGA/energy-accumulator/README">Energy Accumulator</a>
+<a href="./FPGA/energy-accumulator/README.md">Energy Accumulator</a>
 
 <a href="./FPGA/frame-accumulator/README">Frame Accumulator</a>
 
@@ -52,7 +52,7 @@ I want to be able to unplug the ADC, plug in the ASIC and run a recording throug
         ║                     ↓                     ║
         ║              <a href="./FPGA/bandpass-filter/README">Bandpass Filter</a>              ║
         ║                     ↓                     ║
-        ║            <a href="./FPGA/energy-accumulator/README">Energy Accumulator</a>             ║
+        ║            <a href="./FPGA/energy-accumulator/README.md">Energy Accumulator</a>             ║
         ║                     ↓                     ║
         ║             <a href="./FPGA/frame-accumulator/README">Frame Accumulator</a>             ║
         ║                     ↓                     ║
@@ -80,7 +80,7 @@ GASLEAD collects vibration data at 2 million samples per second. Our software ma
 
 I’m starting with the 2–4 kHz band we use in our vibration analysis. The [decimator](./FPGA/decimator/README) will apply an anti-aliasing filter before reducing the sample rate. The [bandpass filter](./FPGA/bandpass-filter/README) will then isolate the 2–4 kHz band.
 
-The [energy accumulator](./FPGA/energy-accumulator/README) squares and sums four filtered samples at a time. The [frame accumulator](./FPGA/frame-accumulator/README) groups 125 of those sums into one 500-sample frame. The [rolling accumulator](./FPGA/rolling-accumulator/README) keeps the sum of the last eight frames. When frame nine comes in, it adds frame nine and subtracts frame one.
+The [energy accumulator](./FPGA/energy-accumulator/README.md) squares and sums four filtered samples at a time. The [frame accumulator](./FPGA/frame-accumulator/README) groups 125 of those sums into one 500-sample frame. The [rolling accumulator](./FPGA/rolling-accumulator/README) keeps the sum of the last eight frames. When frame nine comes in, it adds frame nine and subtracts frame one.
 
 At the proposed rate of 16,000 filtered samples per second, those eight frames cover **250 ms** of vibration. The [leak detector FSM](./FPGA/leak-detector-fsm/README) would get an updated sum every **31.25 ms**. I’ll compare the mean square of those 4,000 samples with the 2–4 kHz band power our software calculates from the same recording.
 
