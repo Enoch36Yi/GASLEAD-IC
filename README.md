@@ -2,14 +2,24 @@
 
 This repo contains the IC designs I’m working on for GASLEAD. I’m writing the FPGA leak detector in Verilog and the programmable ASIC in Hardcaml. The ASIC is my spin-off for [Jane Street's Protocol Emulator ASIC Competition](https://blog.janestreet.com/protocol-emulator-asic-competition/).
 
+## Current Status
+**Finished**
+<a href="./FPGA/energy-accumulator/README">Energy Accumulator</a>
+<a href="./FPGA/frame-accumulator/README">Frame Accumulator</a>
+<a href="./FPGA/rolling-accumulator/README">Rolling Accumulator</a> 
+<a href="./FPGA/leak-detector-fsm/README">Leak Detector FSM</a>
+
+**WIP**
+<a href="./FPGA/spi-receiver/README">SPI Receiver</a>
+<a href="./FPGA/decimator/README">Decimator</a>
+<a href="./FPGA/bandpass-filter/README">Bandpass Filter</a>  
+<a href="./ASIC/README">ASIC emulating the ADC</a>
+
+
 ## Overall system architecture
 
 I want to be able to unplug the ADC, plug in the ASIC and run a recording through the same FPGA design. Both use SPI. The box below shows the entire FPGA leak detector, from the SPI receiver through the final decision logic.
 
-## Finished Modules
-<a href="./FPGA/energy-accumulator/README">Energy Accumulator</a>
-<a href="./FPGA/frame-accumulator/README">Frame Accumulator</a>
-<a href="./FPGA/rolling-accumulator/README">Rolling Accumulator</a> 
 
 <pre>
       Live acquisition                  Bench replay
