@@ -5,14 +5,21 @@ This repo contains the IC designs I’m working on for GASLEAD. I’m writing th
 ## Current Status
 **Finished**
 <a href="./FPGA/energy-accumulator/README">Energy Accumulator</a>
+
 <a href="./FPGA/frame-accumulator/README">Frame Accumulator</a>
+
 <a href="./FPGA/rolling-accumulator/README">Rolling Accumulator</a> 
+
 <a href="./FPGA/leak-detector-fsm/README">Leak Detector FSM</a>
+
 
 **WIP**
 <a href="./FPGA/spi-receiver/README">SPI Receiver</a>
+
 <a href="./FPGA/decimator/README">Decimator</a>
+
 <a href="./FPGA/bandpass-filter/README">Bandpass Filter</a>  
+
 <a href="./ASIC/README">ASIC emulating the ADC</a>
 
 
