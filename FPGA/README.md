@@ -12,33 +12,33 @@ I designed the FPGA pipeline to process vibration data as the node acquires it. 
 
 ## FPGA Architecture
 
-```text
-             ADC / Emulated ADC
+<pre>
+             ADC / <a href="../ASIC/README">Emulated ADC</a>
                       │
                       │ SPI
                       ▼
 ╔═══════════════════════════════════════════╗
-║            FPGA LEAK DETECTOR             ║
+║            <a href="#signal-processing">FPGA LEAK DETECTOR</a>             ║
 ╟───────────────────────────────────────────╢
-║               SPI Receiver                ║
+║               <a href="./spi-receiver/README">SPI Receiver</a>                ║
 ║                     ↓                     ║
-║                 Decimator                 ║
+║                 <a href="./decimator/README">Decimator</a>                 ║
 ║                     ↓                     ║
-║              Bandpass Filter              ║
+║              <a href="./bandpass-filter/README">Bandpass Filter</a>              ║
 ║                     ↓                     ║
-║            Energy Accumulator             ║
+║            <a href="./energy-accumulator/README.md">Energy Accumulator</a>             ║
 ║                     ↓                     ║
-║             Frame Accumulator             ║
+║             <a href="./frame-accumulator/README.md">Frame Accumulator</a>             ║
 ║                     ↓                     ║
-║            Rolling Accumulator            ║
+║            <a href="./rolling-accumulator/README.md">Rolling Accumulator</a>            ║
 ║                     ↓                     ║
-║             Leak Detector FSM             ║
+║             <a href="./leak-detector-fsm/README">Leak Detector FSM</a>             ║
 ╚═════════════════════╤═════════════════════╝
                       ↓
              Leak classification
                       ↓
             Wireless notification
-```
+</pre>
 
 ## Design Specifications
 
