@@ -4,6 +4,7 @@ This repo contains the IC designs I’m working on for GASLEAD. I’m writing th
 
 ## Current Status
 **Finished**
+
 <a href="./FPGA/energy-accumulator/README">Energy Accumulator</a>
 
 <a href="./FPGA/frame-accumulator/README">Frame Accumulator</a>
@@ -14,6 +15,7 @@ This repo contains the IC designs I’m working on for GASLEAD. I’m writing th
 
 
 **WIP**
+
 <a href="./FPGA/spi-receiver/README">SPI Receiver</a>
 
 <a href="./FPGA/decimator/README">Decimator</a>
