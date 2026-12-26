@@ -22,19 +22,19 @@ I want to be able to unplug the ADC, plug in the ASIC and run a recording throug
         ┌───────────────────────────────────────────┐
         │            <a href="#fpga-leak-detector">FPGA leak detector</a>             │
         │                                           │
-        │  <a href="./FPGA/spi-receiver/README">SPI Receiver</a>                Planned      │
-        │          ↓                                │
-        │  <a href="./FPGA/decimator/README">Decimator</a>                   Planned      │
-        │          ↓                                │
-        │  <a href="./FPGA/bandpass-filter/README">Bandpass Filter</a>             Planned      │
-        │          ↓                                │
-        │  <a href="./FPGA/energy-accumulator/README">Energy Accumulator</a>          Simulated    │
-        │          ↓                                │
-        │  <a href="./FPGA/frame-accumulator/README">Frame Accumulator</a>           In progress  │
-        │          ↓                                │
-        │  <a href="./FPGA/rolling-accumulator/README">Rolling Accumulator</a>         Simulated    │
-        │          ↓                                │
-        │  <a href="./FPGA/leak-detector-fsm/README">Leak Detector FSM</a>           Planned      │
+        │               <a href="./FPGA/spi-receiver/README">SPI Receiver</a>                │
+        │                     ↓                     │
+        │                 <a href="./FPGA/decimator/README">Decimator</a>                 │
+        │                     ↓                     │
+        │              <a href="./FPGA/bandpass-filter/README">Bandpass Filter</a>              │
+        │                     ↓                     │
+        │            <a href="./FPGA/energy-accumulator/README">Energy Accumulator</a>             │
+        │                     ↓                     │
+        │             <a href="./FPGA/frame-accumulator/README">Frame Accumulator</a>             │
+        │                     ↓                     │
+        │            <a href="./FPGA/rolling-accumulator/README">Rolling Accumulator</a>            │
+        │                     ↓                     │
+        │             <a href="./FPGA/leak-detector-fsm/README">Leak Detector FSM</a>             │
         └─────────────────────┬─────────────────────┘
                               ↓
                      Leak classification
