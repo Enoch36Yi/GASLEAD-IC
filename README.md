@@ -4,7 +4,7 @@ This repo contains the IC designs I’m working on for GASLEAD. I’m writing th
 
 ## Overall system architecture
 
-I want to be able to unplug the ADC, plug in the ASIC and run a recording through the same FPGA design. Both use SPI.
+I want to be able to unplug the ADC, plug in the ASIC and run a recording through the same FPGA design. Both use SPI. The box below shows the entire FPGA leak detector, from the SPI receiver through the final decision logic.
 
 <pre>
       Live acquisition                  Bench replay
@@ -19,23 +19,23 @@ I want to be able to unplug the ADC, plug in the ASIC and run a recording throug
               └───────────────┬───────────────┘
                               │ SPI
                               ▼
-        ┌───────────────────────────────────────────┐
-        │            <a href="#fpga-leak-detector">FPGA leak detector</a>             │
-        │                                           │
-        │               <a href="./FPGA/spi-receiver/README">SPI Receiver</a>                │
-        │                     ↓                     │
-        │                 <a href="./FPGA/decimator/README">Decimator</a>                 │
-        │                     ↓                     │
-        │              <a href="./FPGA/bandpass-filter/README">Bandpass Filter</a>              │
-        │                     ↓                     │
-        │            <a href="./FPGA/energy-accumulator/README">Energy Accumulator</a>             │
-        │                     ↓                     │
-        │             <a href="./FPGA/frame-accumulator/README">Frame Accumulator</a>             │
-        │                     ↓                     │
-        │            <a href="./FPGA/rolling-accumulator/README">Rolling Accumulator</a>            │
-        │                     ↓                     │
-        │             <a href="./FPGA/leak-detector-fsm/README">Leak Detector FSM</a>             │
-        └─────────────────────┬─────────────────────┘
+        ╔═══════════════════════════════════════════╗
+        ║            <a href="#fpga-leak-detector"><strong>FPGA LEAK DETECTOR</strong></a>             ║
+        ╟───────────────────────────────────────────╢
+        ║               <a href="./FPGA/spi-receiver/README">SPI Receiver</a>                ║
+        ║                     ↓                     ║
+        ║                 <a href="./FPGA/decimator/README">Decimator</a>                 ║
+        ║                     ↓                     ║
+        ║              <a href="./FPGA/bandpass-filter/README">Bandpass Filter</a>              ║
+        ║                     ↓                     ║
+        ║            <a href="./FPGA/energy-accumulator/README">Energy Accumulator</a>             ║
+        ║                     ↓                     ║
+        ║             <a href="./FPGA/frame-accumulator/README">Frame Accumulator</a>             ║
+        ║                     ↓                     ║
+        ║            <a href="./FPGA/rolling-accumulator/README">Rolling Accumulator</a>            ║
+        ║                     ↓                     ║
+        ║             <a href="./FPGA/leak-detector-fsm/README">Leak Detector FSM</a>             ║
+        ╚═════════════════════╤═════════════════════╝
                               ↓
                      Leak classification
                               ↓
