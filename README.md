@@ -33,7 +33,7 @@ Pipe vibration → Piezoelectric accelerometer → Signal conditioner → ADC �
        │          ↓                        │
        │   ─── Filtered Samples ───────    │
        │          ↓                        │
-       │   [Energy Accumulator](FPGA/energy-accumulator/README)         ✅   │
+       │   [Energy Accumulator]((https://github.com/Enoch36Yi/GASLEAD-IC/blob/main/FPGA/energy-accumulator/README)         ✅   │
        │          ↓                        │
        │   Frame Accumulator          🔨   │
        │          ↓                        │
