@@ -6,6 +6,11 @@ This repo contains the IC designs I’m working on for GASLEAD. I’m writing th
 
 I want to be able to unplug the ADC, plug in the ASIC and run a recording through the same FPGA design. Both use SPI. The box below shows the entire FPGA leak detector, from the SPI receiver through the final decision logic.
 
+## Finished Modules
+<a href="./FPGA/energy-accumulator/README">Energy Accumulator</a>
+<a href="./FPGA/frame-accumulator/README">Frame Accumulator</a>
+<a href="./FPGA/rolling-accumulator/README">Rolling Accumulator</a> 
+
 <pre>
       Live acquisition                  Bench replay
        Pipe vibration                Vibration recording
