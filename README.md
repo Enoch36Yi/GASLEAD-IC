@@ -20,7 +20,7 @@ I want to be able to unplug the ADC, plug in the ASIC and run a recording throug
                               │ SPI
                               ▼
         ╔═══════════════════════════════════════════╗
-        ║            <a href="#fpga-leak-detector"><strong>FPGA LEAK DETECTOR</strong></a>             ║
+        ║            <a href="./FPGA"><strong>FPGA LEAK DETECTOR</strong></a>             ║
         ╟───────────────────────────────────────────╢
         ║               <a href="./FPGA/spi-receiver/README">SPI Receiver</a>                ║
         ║                     ↓                     ║
