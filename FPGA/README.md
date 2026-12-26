@@ -8,7 +8,7 @@ GASLEAD collects vibration data at 2 million samples per second per channel. Ove
 
 Our original software processed 60 million samples between consecutive leak classifications. During one field test, approximately 28 seconds elapsed between marking the valve open and receiving the next alarm.
 
-I wanted to determine how much of this delay I could eliminate by processing vibration data during acquisition. My goal is to reduce the time from valve opening to the first alarm to **under one second** while reducing the computational workload on the GASLEAD node.
+I designed the FPGA pipeline to process vibration data as the node acquires it. The target is **under one second** from valve opening to the first alarm.
 
 ## FPGA Architecture
 
@@ -42,7 +42,7 @@ I wanted to determine how much of this delay I could eliminate by processing vib
 
 ## Design Specifications
 
-| Parameter | Proposed specification |
+| Parameter | Design target |
 |---|---:|
 | Target clock frequency | 100 MHz |
 | Acquisition rate | 2 MS/s |
@@ -59,19 +59,19 @@ I wanted to determine how much of this delay I could eliminate by processing vib
 
 The original GASLEAD analysis calculates spectral power across several frequency bands using the fast Fourier transform (FFT).
 
-I’m starting with the 2–4 kHz band. I want to see how closely I can reproduce the software’s band power measurements by isolating that band and calculating the mean square of the filtered samples in hardware.
+The FPGA design focuses on the 2–4 kHz band. It isolates that band with a digital filter and accumulates the squared samples. Dividing the rolling sum by 4,000 gives the mean square over the same 250 ms interval used for comparison with the FFT.
 
 ### [SPI Receiver](./spi-receiver/README)
 
-The receiver will reconstruct individual vibration samples from the ADC’s serial output. The programmable ASIC will use the same SPI interface to replay recorded samples during testing.
+The receiver reconstructs individual vibration samples from the ADC’s serial output. During replay, the programmable ASIC supplies recorded samples over the same SPI interface.
 
 ### [Decimator](./decimator/README)
 
-The decimator will apply anti-aliasing filters before reducing the sampling rate from 2 MS/s to 16 kS/s. This reduces the number of samples processed by subsequent modules by 99.2%.
+The decimator applies anti-aliasing filters before reducing the sampling rate from 2 MS/s to 16 kS/s. This cuts the number of samples processed by subsequent modules by 99.2%.
 
 ### [Bandpass Filter](./bandpass-filter/README)
 
-The filter will isolate vibration in the 2–4 kHz band before the samples are squared and accumulated.
+The bandpass filter isolates vibration in the 2–4 kHz band before the energy accumulator squares the samples.
 
 ### [Energy Accumulator](./energy-accumulator/README.md)
 
@@ -87,16 +87,23 @@ The rolling accumulator maintains the sum of the eight most recent frames. When 
 
 ### [Leak Detector FSM](./leak-detector-fsm/README)
 
-The final stage will evaluate consecutive energy measurements to determine when to issue or clear a leak alarm.
+The state machine evaluates consecutive energy measurements to determine when to issue or clear a leak alarm.
 
 ## System Verification
 
-I’ll run the same recordings through the FPGA simulation and the existing Python analysis. For each 250 ms window, I’ll compare the mean square of the 4,000 filtered samples with the software’s 2–4 kHz band power over the same interval.
+### Accumulator simulation
 
-I’ll track the following measurements during testing.
+The energy, frame and rolling accumulators ran together for **13,000 simulated clock cycles**. The rolling sum and `energy_valid` matched an independent reference model on every cycle, including gaps in the input stream and resets during accumulation.
 
-- Relative error in 2–4 kHz band power.
-- Detection latency following valve opening.
-- False alarm frequency and missed detections.
-- FPGA resource utilization and timing.
-- Processing throughput.
+### End-to-end test procedure
+
+Run the same vibration recording through the FPGA simulation and the Python reference. Align both outputs by sample number. For each 250 ms window, compare the mean square of the 4,000 filtered samples with the 2–4 kHz band power from the FFT over the same interval.
+
+| Metric | Measurement |
+|---|---|
+| Band power error | Absolute difference between the two power estimates divided by the nonzero Python reference value. |
+| Detection latency | Samples from the valve-open marker to the first alarm divided by the original sampling rate. |
+| False alarms | Alarms per hour of recorded leak-free operation. |
+| Missed detections | Valve openings with no alarm before the valve closed, as a fraction of all openings tested. |
+| Throughput | Maximum sustained input rate without dropped samples. |
+| FPGA implementation | LUT, flip-flop, DSP and block RAM utilization, plus setup and hold slack after routing. |
