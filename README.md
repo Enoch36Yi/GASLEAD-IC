@@ -8,9 +8,44 @@ This repo contains the IC designs I’m working on for GASLEAD. I’m writing th
 
 Pipe vibration → Piezoelectric accelerometer → Signal conditioner → ADC → SPI → FPGA leak detector → Leak classification
 
-**Testing**
+**Implementation of this repo**
 
-Recorded pipe vibration → Programmable ASIC (emulated ADC over SPI) → FPGA leak detector → Leak classification
+                  GASLEAD SYSTEM
+                         │
+         ┌───────────────┴───────────────┐
+         │                               │
+    Physical Sensor                    ASIC
+         │                               │
+         │                               │
+        ADC                        Emulated ADC
+         │                               │
+         └───────────────┬───────────────┘
+                         │ SPI
+                         ▼
+       ┌───────────────────────────────────┐
+       │        FPGA         │
+       │                                   │
+       │   SPI Receiver               ⬜   │
+       │          ↓                        │
+       │   Decimator                  ⬜   │
+       │          ↓                        │
+       │   Bandpass Filter            ⬜   │
+       │          ↓                        │
+       │   ─── Filtered Samples ───────    │
+       │          ↓                        │
+       │   Energy Accumulator         ✅   │
+       │          ↓                        │
+       │   Frame Accumulator          🔨   │
+       │          ↓                        │
+       │   Rolling Accumulator        ✅   │
+       │          ↓                        │
+       │   Leak Detector FSM          ⬜   │
+       │                                   │
+       └─────────────────┬─────────────────┘
+                         ↓
+                 Leak Classification
+                         ↓
+                 Wireless Notification
 
 ## Background
 
