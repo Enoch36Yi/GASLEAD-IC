@@ -4,48 +4,43 @@ This repo contains the IC designs I’m working on for GASLEAD. I’m writing th
 
 ## Overall system architecture
 
-**Acquisition**
+I want to be able to unplug the ADC, plug in the ASIC and run a recording through the same FPGA design. Both use SPI.
 
-Pipe vibration → Piezoelectric accelerometer → Signal conditioner → ADC → SPI → FPGA leak detector → Leak classification
-
-**Implementation of this repo**
-
-                  GASLEAD SYSTEM
-                         │
-         ┌───────────────┴───────────────┐
-         │                               │
-    Physical Sensor                    ASIC
-         │                               │
-         │                               │
-        ADC                        Emulated ADC
-         │                               │
-         └───────────────┬───────────────┘
-                         │ SPI
-                         ▼
-       ┌───────────────────────────────────┐
-       │        FPGA         │
-       │                                   │
-       │   SPI Receiver               ⬜   │
-       │          ↓                        │
-       │   Decimator                  ⬜   │
-       │          ↓                        │
-       │   Bandpass Filter            ⬜   │
-       │          ↓                        │
-       │   ─── Filtered Samples ───────    │
-       │          ↓                        │
-       │   [Energy Accumulator]       ✅   │
-       │          ↓                        │
-       │   Frame Accumulator          🔨   │
-       │          ↓                        │
-       │   Rolling Accumulator        ✅   │
-       │          ↓                        │
-       │   Leak Detector FSM          ⬜   │
-       │                                   │
-       └─────────────────┬─────────────────┘
-                         ↓
-                 Leak Classification
-                         ↓
-                 Wireless Notification
+<pre>
+      Live acquisition                  Bench replay
+       Pipe vibration                Vibration recording
+              ↓                               ↓
+ Piezoelectric accelerometer            Host computer
+              ↓                               │
+     Signal conditioner                       │
+              ↓                               ↓
+             ADC                   <a href="./ASIC/README">ASIC emulating the ADC</a>
+              │                               │
+              └───────────────┬───────────────┘
+                              │ SPI
+                              ▼
+        ┌───────────────────────────────────────────┐
+        │            <a href="#fpga-leak-detector">FPGA leak detector</a>             │
+        │                                           │
+        │  <a href="./FPGA/spi-receiver/README">SPI Receiver</a>                Planned      │
+        │          ↓                                │
+        │  <a href="./FPGA/decimator/README">Decimator</a>                   Planned      │
+        │          ↓                                │
+        │  <a href="./FPGA/bandpass-filter/README">Bandpass Filter</a>             Planned      │
+        │          ↓                                │
+        │  <a href="./FPGA/energy-accumulator/README">Energy Accumulator</a>          Simulated    │
+        │          ↓                                │
+        │  <a href="./FPGA/frame-accumulator/README">Frame Accumulator</a>           In progress  │
+        │          ↓                                │
+        │  <a href="./FPGA/rolling-accumulator/README">Rolling Accumulator</a>         Simulated    │
+        │          ↓                                │
+        │  <a href="./FPGA/leak-detector-fsm/README">Leak Detector FSM</a>           Planned      │
+        └─────────────────────┬─────────────────────┘
+                              ↓
+                     Leak classification
+                              ↓
+                    Wireless notification
+</pre>
 
 ## Background
 
@@ -53,14 +48,20 @@ GASLEAD is an autonomous clamp-on system that detects gas leaks through passive 
 
 At Electroimpact, an aerospace automation facility, a handheld survey found 13 compressed-air leaks across seven buildings. On a second visit 149 days later, surveyors found 42 in the same buildings. Neither survey could establish when any leak began.
 
-When we induced a leak ourselves, I could go back through the recording and see when we marked the valve open. In one run, that was about 11 minutes and 2 seconds in. The next alarm came at 11 minutes and 30 seconds. That is a 28 second delay from pipe leak, to vibration.
+In one of our leak tests, we marked the valve open about 11 minutes and 2 seconds into the recording. The next alarm came at 11 minutes and 30 seconds. I wanted to know how much of those 28 seconds we spent waiting for the software to make its next decision.
 
-GASLEAD collects vibration data at 2 million samples per second. Our software made a decision every 30 seconds, or once every 60 million samples. I wanted to see if I could get the time from opening the valve to the first alarm down to **under 1 second**.
+GASLEAD collects vibration data at 2 million samples per second. Our software made a decision every 30 seconds, or once every 60 million samples. My goal is to get the time from opening the valve to the first alarm down to **under 1 second**.
 
-# Detector
+## FPGA leak detector
 
-In [Detector](https://github.com/Enoch36Yi/GASLEAD-IC/blob/main/Detector/README), I’m implementing the 2–4 kHz band power calculation in Verilog so I can test shorter decision windows during acquisition. 
+I’m starting with the 2–4 kHz band we use in our vibration analysis. The [decimator](./FPGA/decimator/README) will apply an anti-aliasing filter before reducing the sample rate. The [bandpass filter](./FPGA/bandpass-filter/README) will then isolate the 2–4 kHz band.
 
-# ASIC
+The [energy accumulator](./FPGA/energy-accumulator/README) squares and sums four filtered samples at a time. The [frame accumulator](./FPGA/frame-accumulator/README) groups 125 of those sums into one 500-sample frame. The [rolling accumulator](./FPGA/rolling-accumulator/README) keeps the sum of the last eight frames. When frame nine comes in, it adds frame nine and subtracts frame one.
 
-The idea behind [ASIC](https://github.com/Enoch36Yi/GASLEAD-IC/blob/main/ASIC/README) is that I should be able to unplug the ADC, plug in the emulator and run those same 30 seconds of data through my detector as many times as I’d like.
+At the proposed rate of 16,000 filtered samples per second, those eight frames cover **250 ms** of vibration. The [leak detector FSM](./FPGA/leak-detector-fsm/README) would get an updated sum every **31.25 ms**. I’ll compare the mean square of those 4,000 samples with the 2–4 kHz band power our software calculates from the same recording.
+
+## ASIC
+
+I can open the same valve twice, but I can’t reproduce every vibration the accelerometer picked up the first time.
+
+I’m programming the [ASIC](./ASIC/README) to emulate the ADC. A host computer feeds it the recorded samples. Each time I change a filter or an alarm threshold, I can run the same 30 seconds of data through the FPGA’s [SPI receiver](./FPGA/spi-receiver/README) again. I’ll count the samples between the valve marker and the first alarm so I can compare runs even when I slow down the replay.
