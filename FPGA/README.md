@@ -12,33 +12,35 @@ I designed the FPGA pipeline to process vibration data as the node acquires it. 
 
 ## FPGA Architecture
 
+The [top-level module](./top-level/README.md) connects all seven stages inside the FPGA. During acquisition, the ADC sends vibration samples over SPI. During replay, the [ASIC emulator](../ASIC/README) sends recorded samples over the same interface.
+
 <pre>
-             ADC / <a href="../ASIC/README">Emulated ADC</a>
-                      │
-                      │ SPI
-                      ▼
-╔═══════════════════════════════════════════╗
-║            <a href="#signal-processing">FPGA LEAK DETECTOR</a>             ║
-╟───────────────────────────────────────────╢
-║               <a href="./spi-receiver/README">SPI Receiver</a>                ║
-║                     ↓                     ║
-║                 <a href="./decimator/README">Decimator</a>                 ║
-║                     ↓                     ║
-║              <a href="./bandpass-filter/README">Bandpass Filter</a>              ║
-║                     ↓                     ║
-║            <a href="./energy-accumulator/README.md">Energy Accumulator</a>             ║
-║                     ↓                     ║
-║             <a href="./frame-accumulator/README.md">Frame Accumulator</a>             ║
-║                     ↓                     ║
-║            <a href="./rolling-accumulator/README.md">Rolling Accumulator</a>            ║
-║                     ↓                     ║
-║             <a href="./leak-detector-fsm/README.md">Leak Detector FSM</a>             ║
-╚═════════════════════╤═════════════════════╝
-                      ↓
-             Leak classification
-                      ↓
-            Wireless notification
+                      ADC / <a href="../ASIC/README">Emulated ADC</a>
+                               │ SPI
+                               ▼
+╔══════════════════════════════╧══════════════════════════════╗
+║                     <a href="./top-level/README.md">FPGA LEAK DETECTOR</a>                      ║
+╟─────────────────────────────────────────────────────────────╢
+║      <a href="./spi-receiver/README">SPI Receiver</a>        2 MS/s from the ADC                ║
+║            ↓                                                ║
+║        <a href="./decimator/README">Decimator</a>         2 MS/s to 16 kS/s                  ║
+║            ↓                                                ║
+║     <a href="./bandpass-filter/README.md">Bandpass Filter</a>      2–4 kHz, signed 12-bit samples     ║
+║            ↓                                                ║
+║   <a href="./energy-accumulator/README.md">Energy Accumulator</a>     4 samples per energy value         ║
+║            ↓                                                ║
+║    <a href="./frame-accumulator/README.md">Frame Accumulator</a>     125 values per 31.25 ms frame      ║
+║            ↓                                                ║
+║   <a href="./rolling-accumulator/README.md">Rolling Accumulator</a>    8 frames per 250 ms window         ║
+║            ↓                                                ║
+║    <a href="./leak-detector-fsm/README.md">Leak Detector FSM</a>     One decision per window update     ║
+╚══════════════════════════════╤══════════════════════════════╝
+                               │ leak_detected (1-bit alarm)
+                               ▼
+                     Wireless notification
 </pre>
+
+The three accumulators and the FSM have Verilog implementations. The [first integration test](./top-level/README.md#verification) supplies signed 12-bit samples directly to the energy accumulator. This lets me test all four modules together while the SPI receiver, decimator and bandpass filter are in development.
 
 ## Design Specifications
 
@@ -59,7 +61,7 @@ I designed the FPGA pipeline to process vibration data as the node acquires it. 
 
 The original GASLEAD analysis calculates spectral power across several frequency bands using the fast Fourier transform (FFT).
 
-The FPGA design focuses on the 2–4 kHz band. It isolates that band with a digital filter and accumulates the squared samples. Dividing the rolling sum by 4,000 gives the mean square over the same 250 ms interval used for comparison with the FFT.
+The **bandpass filter** selects the 2–4 kHz vibration band. The **leak detector FSM** decides when the energy in that band warrants an alarm.
 
 ### [SPI Receiver](./spi-receiver/README)
 
@@ -69,9 +71,9 @@ The receiver reconstructs individual vibration samples from the ADC’s serial o
 
 The decimator applies anti-aliasing filters before reducing the sampling rate from 2 MS/s to 16 kS/s. This cuts the number of samples processed by subsequent modules by 99.2%.
 
-### [Bandpass Filter](./bandpass-filter/README)
+### [Bandpass Filter](./bandpass-filter/README.md)
 
-The bandpass filter isolates vibration in the 2–4 kHz band before the energy accumulator squares the samples.
+The filter passes the 2–4 kHz portion of the 16 kS/s stream to the energy accumulator. Filtering comes first because the rolling sum alone cannot tell the FSM which frequencies contributed to the energy.
 
 ### [Energy Accumulator](./energy-accumulator/README.md)
 
@@ -87,7 +89,9 @@ The rolling accumulator maintains the sum of the eight most recent frames. When 
 
 ### [Leak Detector FSM](./leak-detector-fsm/README.md)
 
-The state machine evaluates consecutive energy measurements to determine when to issue or clear a leak alarm.
+The FSM compares the 35-bit rolling sum directly against two thresholds. Two consecutive valid readings at or above the high threshold trigger the alarm. Two at or below the low threshold clear it. The current thresholds of 1,000 and 700 are simulation values.
+
+At 16 kS/s, the first complete window contains 4,000 samples. Each update replaces 500 samples and retains 3,500. Two high readings can therefore come from overlapping portions of the same vibration event.
 
 ## System Verification
 
@@ -95,9 +99,15 @@ The state machine evaluates consecutive energy measurements to determine when to
 
 The energy, frame and rolling accumulators ran together for **13,000 simulated clock cycles**. The rolling sum and `energy_valid` matched an independent reference model on every cycle, including gaps in the input stream and resets during accumulation.
 
+### Leak detector simulation
+
+The FSM passed 28 directed checks and 10,000 randomized cycles against a counter-based reference model. These tests verify the alarm logic. Measuring detection accuracy requires replaying labeled GASLEAD recordings through the complete signal path.
+
 ### End-to-end test procedure
 
-Run the same vibration recording through the FPGA simulation and the Python reference. Align both outputs by sample number. For each 250 ms window, compare the mean square of the 4,000 filtered samples with the 2–4 kHz band power from the FFT over the same interval.
+Run the same vibration recording through the FPGA simulation and the Python reference. Align the windows by sample number and account for filter delay and fixed-point scaling. For comparison with the 2–4 kHz FFT result, divide each rolling sum by 4,000 to obtain the mean square. This division is outside the FPGA alarm path.
+
+Use labeled leak and baseline recordings to set both thresholds. Evaluate the thresholds on separate recordings and measure the time from the valve-open marker to the first alarm.
 
 | Metric | Measurement |
 |---|---|
