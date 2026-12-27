@@ -32,7 +32,7 @@ I designed the FPGA pipeline to process vibration data as the node acquires it. 
 ║                     ↓                     ║
 ║            <a href="./rolling-accumulator/README.md">Rolling Accumulator</a>            ║
 ║                     ↓                     ║
-║             <a href="./leak-detector-fsm/README">Leak Detector FSM</a>             ║
+║             <a href="./leak-detector-fsm/README.md">Leak Detector FSM</a>             ║
 ╚═════════════════════╤═════════════════════╝
                       ↓
              Leak classification
@@ -85,7 +85,7 @@ The frame accumulator groups 125 energy measurements into a single 500-sample fr
 
 The rolling accumulator maintains the sum of the eight most recent frames. When frame nine arrives, it adds frame nine and subtracts frame one. This gives the detector 250 ms of vibration history with an updated measurement every 31.25 ms.
 
-### [Leak Detector FSM](./leak-detector-fsm/README)
+### [Leak Detector FSM](./leak-detector-fsm/README.md)
 
 The state machine evaluates consecutive energy measurements to determine when to issue or clear a leak alarm.
 
