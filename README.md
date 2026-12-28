@@ -49,7 +49,7 @@ During one of our field tests, we marked the valve open about 11 minutes and 2 s
 
 GASLEAD collects vibration data at 2 million samples per second per channel. Our original software made one decision every 30 seconds, after processing 60 million samples.
 
-I designed the FPGA pipeline to process vibration data during acquisition. Each new frame replaces the oldest of eight frames in a 250 ms window. This gives the detector an updated energy measurement every 31.25 ms, or 32 times per second.
+I designed the FPGA pipeline to update a 250 ms measurement every 31.25 ms. Each update replaces one of eight frames. The [revised detector](./FPGA/README.md#fpga-architecture) measures two frequency bands. The [original accumulators and alarm logic](./FPGA/old/README.md) provide a single-band reference.
 
 | Design parameter | Target |
 |---|---:|
@@ -57,9 +57,9 @@ I designed the FPGA pipeline to process vibration data during acquisition. Each 
 | Clock frequency | 100 MHz |
 | Input sampling rate | 2 MS/s |
 | Decimated sampling rate | 16 kS/s |
-| Frequency band | 2–4 kHz |
+| Frequency bands | 250–500 Hz and 2–4 kHz |
 | Measurement update rate | 32 Hz |
-| Detection latency | <1 s |
+| Valve opening to first alarm | Under 1 s |
 
 **[View the FPGA architecture, individual RTL modules and verification results →](./FPGA/README.md)**
 

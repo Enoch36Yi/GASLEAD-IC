@@ -7,7 +7,7 @@
 
 ## Design
 
-The [bandpass filter](./bandpass_filter.v) sits between the [Decimator](../decimator/README) and the Energy Accumulator. It selects the vibration band before the samples are squared and summed. The [Leak Detector FSM](../leak-detector-fsm/README.md) receives only the resulting energy measurement.
+The [bandpass filter](./bandpass_filter.v) sits between the [Decimator](../README.md#decimator) and the Energy Accumulator. It selects the vibration band before the samples are squared and summed. The [Leak Detector FSM](../leak-detector-fsm/README.md) receives only the resulting energy measurement.
 
 The Verilog file is a placeholder. Filter coefficients, fixed-point scaling and output rounding remain open design choices.
 
