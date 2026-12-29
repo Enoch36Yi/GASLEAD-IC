@@ -27,7 +27,7 @@ During one of our field tests, we marked the valve open about 11 minutes and 2 s
 |---|---|---|
 | Acquisition | 2 MS/s | 512 kS/s |
 | Processing rate | 16 kS/s | 32 kS/s |
-| Processor | FPGA + proposed STM32H7 | Pico 2 W |
+| Processor | FPGA + STM32H7 | Pico 2 W |
 | Purpose | Hardware-accelerated DSP | Low-cost deployable node |
 
 ## System Architecture
