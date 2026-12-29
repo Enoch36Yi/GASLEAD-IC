@@ -1,13 +1,30 @@
 # Microcontroller
 
-**GASLEAD-IC research platform**
-- Proposed MCU for initial integration — STM32H7S3.
-- Separate SPI link to the [DSP](../DSP/README.md).
-- 32 feature records per second.
+We compared **seven anomaly detectors** across **53 recordings** of pipe vibration. A detector using just **eight thresholds** matched the combined Isolation Forest on every recording. Storing those eight numbers takes **64 bytes** in double precision.
+
+## Anomaly Detection
+
+The original forest detected all 15 leaks but raised false alarms on 11 of 12 no-leak recordings. **Two designs kept all 15 detections and cut false alarms from 11 to zero** in the same replay.
+
+**Leaks** shows how often the detector caught a leak. **No Leaks** shows how often it correctly stayed quiet. **Balanced accuracy** is the average of those two success rates, giving each group equal weight.
+
+| Detector | Leaks | No Leaks | Balanced accuracy |
+|---|---:|---:|---:|
+| Original directional forests | 15/15 | 1/12 | 54.17% |
+| Neural autoencoder | 12/15 | 5/12 | 60.83% |
+| Reference Isolation Forest | 15/15 | 9/12 | 87.5% |
+| Thresholds + forest using yes/no inputs | 0/15 | 12/12 | 50% |
+| Thresholds + forest using margins | 12/15 | 12/12 | 90% |
+| **Combined Isolation Forest** | **15/15** | **12/12** | **100%** |
+| **Eight calibrated thresholds** | **15/15** | **12/12** | **100%** |
+
+**Some small leaks were quieter in one frequency band.** The combined forest checked for that pattern alongside unusually strong vibration in a second band. Removing just the 2–2.25 kHz low-power check cut small-leak detections from **5/5 to 3/5**.
+
+The table covers 15 August leak recordings and 12 July no-leak recordings. Six more established the baseline and 20 tested valve positions separately. These were development tests. Field performance still needs independent verification.
 
 ## Design
 
-The MCU compares each frame’s band powers with the pipe’s baseline and flags unusual changes in vibration. Separate alarm logic determines whether a flagged change warrants a leak alert.
+The proposed STM32H7S3 reads a [DSP record](../DSP/spi-feature-tx/README.md) over SPI every 31.25 ms, even when the pipe is quiet. At 32 bytes per record, that’s **1,024 bytes per second**.
 
 <pre>
        <a href="../DSP/spi-feature-tx/README.md">DSP feature record</a>
@@ -28,33 +45,25 @@ The MCU compares each frame’s band powers with the pipe’s baseline and flags
       Wireless notification
 </pre>
 
-The MCU reads quiet frames as well as elevated ones. It checks the conversion ID and validity flags before updating its history. An interruption invalidates the affected window. A missing measurement cannot clear an active alarm.
-
-### Anomaly Detection
-
-The first comparison tests calibrated power thresholds and Isolation Forest on the same recordings. The earlier offline experiment also used three additional frequency bands, spectral concentration and voting over longer intervals. Reproducing that experiment requires [additional features](../DSP/feature-extractor/README.md#classifier-inputs) and a separate latency test.
+The DSP design currently reports two frequency bands. Running the full detector requires [more measurements](../DSP/feature-extractor/README.md#classifier-inputs) and the same voting periods used in software. A missing record invalidates the current window and cannot clear an alarm.
 
 ### Lower-cost MCU
 
-The [GASLEAD-NODE board](https://github.com/Enoch36Yi/GASLEAD-NODE/tree/main/hardware) uses a Pico 2 W. Its proposed acquisition path and the dedicated DSP provide two ways to test how much processing the MCU needs to do.
-
-| Design | ADC rate | Analysis rate | Samples in 31.25 ms |
+| Design | ADC rate | Analysis rate | Samples per 31.25 ms |
 |---|---:|---:|---:|
-| DSP research path | 2 MS/s | 16 kS/s | 500 |
-| NODE bench target | 512 kS/s | 32 kS/s | 1,000 |
+| [DSP](../DSP/README.md) + STM32H7S3 | 2 MS/s | 16 kS/s | 500 |
+| [GASLEAD-NODE](https://github.com/Enoch36Yi/GASLEAD-NODE/tree/main/hardware) · Pico 2 W | 512 kS/s | 32 kS/s | 1,000 |
 
-Both paths give 32 Hz bin spacing. Their filters, scaling and frame alignment still need to be matched before comparing power measurements. The NODE design uses its own ADC and Pico 2 W. A separate DSP chip is a production option.
-
-With a dedicated DSP, a smaller MCU can keep the 32-record-per-second interface even at the full ADC rate. A [proposed 32-byte record](../DSP/spi-feature-tx/README.md) would give the MCU 1,024 bytes/s to read before SPI overhead. The choice of MCU depends on anomaly detection runtime, memory, power and the cost of the complete board.
+In software, we filtered the recordings from 2 MS/s through 512 kS/s to 32 kS/s. The reference forest, combined forest and the eight-threshold detector made **identical decisions in all 159 comparisons** on the original and reduced data.
 
 ### Wireless Notification
 
-On the [Pico 2 W](https://pip-assets.raspberrypi.com/categories/1088-raspberry-pi-pico-2-w/documents/RP-008304-DS-4-pico-2-w-datasheet.pdf#page=18), the RP2350 talks to an onboard CYW43439 radio over SPI. The radio connects to a 2.4 GHz Wi-Fi network. The firmware design keeps measurements local and queues alerts and health updates for transmission. A network outage must leave acquisition running.
+The design keeps decisions on the MCU and queues alerts if Wi-Fi drops.
 
 ## Verification
 
-- Compare the same time-aligned recordings on both paths. Check individual band powers before comparing alarm decisions.
-- Measure the time from valve opening to the local alarm, missed events and false alarms per hour on independent trials.
-- Queue wireless notifications separately. Disconnect and reconnect Wi-Fi under sustained load and check for lost measurements, queue overflow and delayed alerts.
+- Compare both boards on the same signal. Measure processing time, memory and power.
+- Test new leaks and track missed detections and false alarms per hour. The goal is a local alarm in **under one second**.
+- Disconnect Wi-Fi and check that measurement continues and queued alerts arrive after reconnection.
 
 [System architecture](../README.md#system-architecture) · [DSP interface](../DSP/spi-feature-tx/README.md)
