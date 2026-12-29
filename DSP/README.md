@@ -11,7 +11,7 @@ I designed the DSP to calculate the measurements we use for leak detection while
 ## DSP Architecture
 
 <pre>
-                  ADC / <a href="../ASIC/README.md">Emulated ADC</a>
+                          <a href="./spi-receiver/README.md">ADC</a>
                            │ SPI
                            ▼
 ╔══════════════════════════╧══════════════════════════╗
@@ -98,7 +98,7 @@ I wrote the Verilog RTL by hand. I used AI to help generate test vectors, organi
 The original design called for a 2–4 kHz bandpass filter followed by three accumulators and a four-state alarm.
 
 <pre>
-                      ADC / <a href="../ASIC/README.md">Emulated ADC</a>
+                      ADC / <a href="./spi-receiver/README.md#verification">Emulated ADC</a>
                                │ SPI
                                ▼
 ╔══════════════════════════════╧══════════════════════════════╗

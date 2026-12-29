@@ -5,7 +5,7 @@ This directory preserves the original four Verilog modules and their testbenches
 ## FPGA Architecture
 
 <pre>
-                      ADC / <a href="../../ASIC/README.md">Emulated ADC</a>
+                      ADC / <a href="../spi-receiver/README.md#verification">Emulated ADC</a>
                                │ SPI
                                ▼
 ╔══════════════════════════════╧══════════════════════════════╗

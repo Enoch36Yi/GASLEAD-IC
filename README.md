@@ -10,7 +10,6 @@ GASLEAD-IC is my hardware research platform for processing pipe vibration in rea
 |---|---|---|
 | [**Streaming DSP**](./DSP/README.md) | Extract vibration features and update both frequency bands every 31.25 ms. | Verilog on a Xilinx Virtex-7 FPGA |
 | [**MCU**](./MCU/README.md) | Calibrate the measurements, classify leaks and send alerts. | Embedded firmware |
-| [**Programmable ASIC**](./ASIC/README.md) | Replay recorded ADC traffic through the same SPI receiver used for live acquisition. | Hardcaml / OCaml |
 
 ## Background
 
@@ -25,13 +24,11 @@ During one of our field tests, we marked the valve open about 11 minutes and 2 s
 ## System Architecture
 
 <pre>
-        Live acquisition                  Bench replay
-         Pipe vibration                Vibration recording
-                ↓                               ↓
-   Piezoelectric accelerometer            Host computer
-                ↓                               ↓
-     Analog front end + ADC               <a href="./ASIC/README.md">ADC emulator</a>
-                └───────────────┬───────────────┘
+                          Pipe vibration
+                                ↓
+                   Piezoelectric accelerometer
+                                ↓
+                      Analog front end + <a href="./DSP/spi-receiver/README.md">ADC</a>
                                 │ SPI
                                 ▼
 ╔═══════════════════════════════╧═══════════════════════════════╗
@@ -73,12 +70,6 @@ I want to be able to change the leak classifier without resynthesizing the FPGA.
 
 The [GASLEAD-NODE prototype](https://github.com/Enoch36Yi/GASLEAD-NODE/tree/main/hardware) uses a Pico 2 W for acquisition and processing. It gives us a lower-cost design to compare against the dedicated DSP.
 
-## [Programmable ASIC](./ASIC/README.md)
-
-I can open the same valve twice, but I can’t reproduce every vibration the accelerometer picked up the first time.
-
-I’m developing the programmable ASIC to emulate the ADC so I can replay the same samples after each design change. This is a separate project for [Jane Street’s Protocol Emulator ASIC Competition](https://blog.janestreet.com/protocol-emulator-asic-competition/).
-
 ## From FPGA to ASIC
 
 The FPGA is the research platform. Once the signal processing is verified, a dedicated DSP ASIC could take its place alongside a low-cost wireless MCU.
@@ -87,7 +78,7 @@ The FPGA is the research platform. Once the signal processing is verified, a ded
 Vibration sensor  →  DSP with analog front end and ADC  →  Wireless MCU
 ```
 
-With our analog sensor, the three-block design requires an analog front end and ADC inside the DSP package. A digital sensor could provide those functions instead. The current Verilog starts at the digital interface. The protocol emulator stays on the bench.
+With our analog sensor, the three-block design requires an analog front end and ADC inside the DSP package. A digital sensor could provide those functions instead. The current Verilog starts at the digital interface.
 
 ## Development Environment
 
@@ -95,7 +86,5 @@ With our analog sensor, the three-block design requires an analog front end and 
 |---|---|
 | DSP design | Verilog |
 | FPGA synthesis and implementation | AMD Vivado 2026.1 |
-| Protocol emulator design | Hardcaml / OCaml |
-| Protocol emulator target process | IHP 130 nm CMOS5L |
 | RTL simulation | Vivado XSim, Icarus Verilog |
 | Signal processing reference | Python |
