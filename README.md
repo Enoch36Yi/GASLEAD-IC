@@ -21,6 +21,15 @@ During one of our field tests, we marked the valve open about 11 minutes and 2 s
 
 **The objective is to reduce the time from valve opening to the first alarm to under one second.**
 
+## Parallel GASLEAD architecture
+
+| | GASLEAD-IC | [GASLEAD-NODE](https://github.com/Enoch36Yi/GASLEAD-NODE) |
+|---|---|---|
+| Acquisition | 2 MS/s | 512 kS/s |
+| Processing rate | 16 kS/s | 32 kS/s |
+| Processor | FPGA + proposed STM32H7 | Pico 2 W |
+| Purpose | Hardware-accelerated DSP | Low-cost deployable node |
+
 ## System Architecture
 
 <pre>
@@ -63,13 +72,6 @@ At that rate, each DSP frame represents 62,500 incoming samples. The MCU can rea
 | Feature updates | 32 per second |
 
 The [sample validator](./DSP/spi-receiver/sample-validator/README.md) is implemented and tested. The remaining stages are documented in the [DSP architecture](./DSP/README.md#dsp-architecture). The [original accumulator designs](./DSP/old/README.md) remain available for comparison.
-
-| | GASLEAD-IC | [GASLEAD-NODE](https://github.com/Enoch36Yi/GASLEAD-NODE) |
-|---|---|---|
-| Acquisition | 2 MS/s | 512 kS/s |
-| Processing rate | 16 kS/s | 32 kS/s |
-| Processor | FPGA + proposed STM32H7 | Pico 2 W |
-| Purpose | Hardware-accelerated DSP | Low-cost deployable node |
 
 ## [Microcontroller](./MCU/README.md)
 
