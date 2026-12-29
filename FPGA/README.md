@@ -11,7 +11,7 @@ Our original software processed 60 million samples between consecutive leak clas
 I designed the FPGA pipeline to process vibration data as the node acquires it. The target is **under one second** from valve opening to the first alarm.
 
 
-AI was used to automate rudimentary and tedious test-vector generation, regression execution, python reference functions, and file organization. 
+AI was used to automate rudimentary and tedious test-vector generation, and file organization. A portion of the regression execution and python reference functions, were automated.
 
 Mathematical algorithms, Verilog architecture/RTL, and hardware optimization were all worked by hand. Much of the numeric analysis was already conducted through previous work.
 
