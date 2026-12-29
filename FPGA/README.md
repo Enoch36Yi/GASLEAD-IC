@@ -10,6 +10,11 @@ Our original software processed 60 million samples between consecutive leak clas
 
 I designed the FPGA pipeline to process vibration data as the node acquires it. The target is **under one second** from valve opening to the first alarm.
 
+
+AI was used to automate rudimentary and tedious test-vector generation, regression execution, python reference functions, and file organization. 
+
+Mathematical algorithms, Verilog architecture/RTL, and hardware optimization were all worked by hand. Much of the numeric analysis was already conducted through previous work.
+
 ## FPGA Architecture
 
 The proposed detector tracks two frequency bands from the same samples. The [original Verilog modules and testbenches](./old/README.md) provide the single-band comparison.
