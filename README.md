@@ -64,6 +64,13 @@ At that rate, each DSP frame represents 62,500 incoming samples. The MCU can rea
 
 The [sample validator](./DSP/spi-receiver/sample-validator/README.md) is implemented and tested. The remaining stages are documented in the [DSP architecture](./DSP/README.md#dsp-architecture). The [original accumulator designs](./DSP/old/README.md) remain available for comparison.
 
+| | GASLEAD-IC | [GASLEAD-NODE](https://github.com/Enoch36Yi/GASLEAD-NODE) |
+|---|---|---|
+| Acquisition | 2 MS/s | 512 kS/s |
+| Processing rate | 16 kS/s | 32 kS/s |
+| Processor | FPGA + proposed STM32H7 | Pico 2 W |
+| Purpose | Hardware-accelerated DSP | Low-cost deployable node |
+
 ## [Microcontroller](./MCU/README.md)
 
 The MCU reads both frequency bands over SPI and looks for changes from the pipe’s normal vibration pattern. I can compare anomaly detection methods on the same measurements without resynthesizing the FPGA.
