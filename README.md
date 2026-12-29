@@ -2,14 +2,14 @@
 
 GASLEAD is an autonomous clamp-on system that detects gas leaks through passive vibration monitoring.
 
-GASLEAD-IC is my hardware research platform for processing pipe vibration in real time. I’m developing a streaming digital signal processor (DSP) on an FPGA so a microcontroller can classify leaks while acquisition continues.
+GASLEAD-IC is my hardware research platform for processing pipe vibration in real time. I’m developing a streaming digital signal processor (DSP) on an FPGA so a microcontroller can detect changes in pipe vibration while acquisition continues.
 
 ## Projects
 
 | Project | Purpose | Platform |
 |---|---|---|
 | [**Streaming DSP**](./DSP/README.md) | Extract vibration features and update both frequency bands every 31.25 ms. | Verilog on a Xilinx Virtex-7 FPGA |
-| [**MCU**](./MCU/README.md) | Calibrate the measurements, classify leaks and send alerts. | Embedded firmware |
+| [**MCU**](./MCU/README.md) | Establish a baseline, detect anomalies and send alerts. | Embedded firmware |
 
 ## Background
 
@@ -41,7 +41,7 @@ During one of our field tests, we marked the valve open about 11 minutes and 2 s
 ╔═══════════════════════════════╧═══════════════════════════════╗
 ║                              <a href="./MCU/README.md"><strong>MCU</strong></a>                              ║
 ╟───────────────────────────────────────────────────────────────╢
-║    Calibration  →  Leak classification  →  Alarm decision     ║
+║     Calibration  →  Anomaly detection  →  Alarm decision      ║
 ╚═══════════════════════════════╤═══════════════════════════════╝
                                 ▼
                       Wireless notification
@@ -66,7 +66,7 @@ The [sample validator](./DSP/spi-receiver/sample-validator/README.md) is impleme
 
 ## [Microcontroller](./MCU/README.md)
 
-I want to be able to change the leak classifier without resynthesizing the FPGA. The MCU reads the measurements over SPI and handles calibration, classification and wireless notification.
+The MCU reads both frequency bands over SPI and looks for changes from the pipe’s normal vibration pattern. I can compare anomaly detection methods on the same measurements without resynthesizing the FPGA.
 
 The [GASLEAD-NODE prototype](https://github.com/Enoch36Yi/GASLEAD-NODE/tree/main/hardware) uses a Pico 2 W for acquisition and processing. It gives us a lower-cost design to compare against the dedicated DSP.
 

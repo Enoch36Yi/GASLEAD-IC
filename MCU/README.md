@@ -7,7 +7,7 @@
 
 ## Design
 
-The DSP handles the sample rate. The MCU handles calibration, leak classification and communication. That split lets me compare classifiers on the same measurements without changing the Verilog.
+The MCU compares each frame’s band powers with the pipe’s baseline and flags unusual changes in vibration. Separate alarm logic determines whether a flagged change warrants a leak alert.
 
 <pre>
        <a href="../DSP/spi-feature-tx/README.md">DSP feature record</a>
@@ -20,7 +20,7 @@ The DSP handles the sample rate. The MCU handles calibration, leak classificatio
 ║               ↓               ║
 ║     Baseline Calibration      ║
 ║               ↓               ║
-║      Leak Classification      ║
+║       Anomaly Detection       ║
 ║               ↓               ║
 ║        Alarm Decision         ║
 ╚═══════════════╤═══════════════╝
@@ -30,9 +30,9 @@ The DSP handles the sample rate. The MCU handles calibration, leak classificatio
 
 The MCU reads quiet frames as well as elevated ones. It checks the conversion ID and validity flags before updating its history. An interruption invalidates the affected window. A missing measurement cannot clear an active alarm.
 
-### Classification
+### Anomaly Detection
 
-The first comparison is between calibrated power thresholds and Isolation Forest. The earlier offline experiment also used three additional frequency bands, spectral concentration and voting over longer intervals. Reproducing that experiment requires [additional features](../DSP/feature-extractor/README.md#classifier-inputs) and a separate latency test.
+The first comparison tests calibrated power thresholds and Isolation Forest on the same recordings. The earlier offline experiment also used three additional frequency bands, spectral concentration and voting over longer intervals. Reproducing that experiment requires [additional features](../DSP/feature-extractor/README.md#classifier-inputs) and a separate latency test.
 
 ### Lower-cost MCU
 
@@ -45,7 +45,7 @@ The [GASLEAD-NODE board](https://github.com/Enoch36Yi/GASLEAD-NODE/tree/main/har
 
 Both paths give 32 Hz bin spacing. Their filters, scaling and frame alignment still need to be matched before comparing power measurements. The NODE design uses its own ADC and Pico 2 W. A separate DSP chip is a production option.
 
-With a dedicated DSP, a smaller MCU can keep the 32-record-per-second interface even at the full ADC rate. A [proposed 32-byte record](../DSP/spi-feature-tx/README.md) would give the MCU 1,024 bytes/s to read before SPI overhead. The choice of MCU depends on classifier runtime, memory, power and the cost of the complete board.
+With a dedicated DSP, a smaller MCU can keep the 32-record-per-second interface even at the full ADC rate. A [proposed 32-byte record](../DSP/spi-feature-tx/README.md) would give the MCU 1,024 bytes/s to read before SPI overhead. The choice of MCU depends on anomaly detection runtime, memory, power and the cost of the complete board.
 
 ### Wireless Notification
 

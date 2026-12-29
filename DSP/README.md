@@ -37,7 +37,7 @@ I designed the DSP to calculate the measurements we use for leak detection while
 ╚══════════════════════════╤══════════════════════════╝
                            │ SPI + data ready
                            ▼
-         <a href="../MCU/README.md">MCU classification and alarm decision</a>
+                 <a href="../MCU/README.md">MCU Anomaly Detection</a>
 </pre>
 
 The [sample validator](./spi-receiver/sample-validator/README.md) has RTL, a self-checking testbench and standalone timing results. The [module map](./top-level/README.md#module-map) lists the proposed files for the rest of the pipeline.
@@ -82,7 +82,7 @@ The MCU receives every complete frame, including quiet ones. It can collect base
 
 The [validator testbench](./spi-receiver/sample-validator/sample_validator_tb.v) passed **10,047 checks**. The full DSP and the MCU interface still require integration testing.
 
-In a software replay of 53 recordings, the two-band rule flagged all 15 leak recordings, all 10 scheduled valve openings and **9 of 28 controls**. This is why I’m keeping the individual measurements available to the classifier.
+In a software replay of 53 recordings, the two-band rule flagged all 15 leak recordings, all 10 scheduled valve openings and **9 of 28 controls**. That’s why the MCU receives both band powers and can compare them with the pipe’s baseline.
 
 The fixed-point and floating-point models agreed on all 35,356 decisions at the original frame alignment. Across all 500 alignments, they disagreed on 179 of 17,678,000 decisions.
 
