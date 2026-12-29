@@ -2,14 +2,15 @@
 
 GASLEAD is an autonomous clamp-on system that detects gas leaks through passive vibration monitoring.
 
-I’m developing a streaming FPGA leak detector in Verilog and a programmable protocol emulator ASIC in Hardcaml for GASLEAD.
+GASLEAD-IC is my hardware research platform for processing pipe vibration in real time. I’m developing a streaming digital signal processor (DSP) on an FPGA so a microcontroller can classify leaks while acquisition continues.
 
 ## Projects
 
-| Project | Description | Language |
+| Project | Purpose | Platform |
 |---|---|---|
-| [**FPGA Leak Detector**](./FPGA/README.md) | Streaming vibration analysis and leak classification. | Verilog |
-| [**Programmable ASIC**](./ASIC/README) | Protocol emulation and replay of recorded sensor data. | Hardcaml |
+| [**Streaming DSP**](./DSP/README.md) | Extract vibration features and update both frequency bands every 31.25 ms. | Verilog on a Xilinx Virtex-7 FPGA |
+| [**MCU**](./MCU/README.md) | Calibrate the measurements, classify leaks and send alerts. | Embedded firmware |
+| [**Programmable ASIC**](./ASIC/README.md) | Replay recorded ADC traffic through the same SPI receiver used for live acquisition. | Hardcaml / OCaml |
 
 ## Background
 
@@ -24,60 +25,77 @@ During one of our field tests, we marked the valve open about 11 minutes and 2 s
 ## System Architecture
 
 <pre>
-      Live acquisition                  Bench replay
-       Pipe vibration                Vibration recording
-              ↓                               ↓
- Piezoelectric accelerometer            Host computer
-              ↓                               │
-     Signal conditioner                       │
-              ↓                               ↓
-             ADC                   <a href="./ASIC/README">ASIC emulating the ADC</a>
-              │                               │
-              └───────────────┬───────────────┘
-                              │ SPI
-                              ▼
-                 ╔═════════════════════════╗
-                 ║   <a href="./FPGA/README.md"><strong>FPGA LEAK DETECTOR</strong></a>    ║
-                 ╚════════════╤════════════╝
-                              ↓
-                     Leak classification
-                              ↓
-                    Wireless notification
+        Live acquisition                  Bench replay
+         Pipe vibration                Vibration recording
+                ↓                               ↓
+   Piezoelectric accelerometer            Host computer
+                ↓                               ↓
+     Analog front end + ADC               <a href="./ASIC/README.md">ADC emulator</a>
+                └───────────────┬───────────────┘
+                                │ SPI
+                                ▼
+╔═══════════════════════════════╧═══════════════════════════════╗
+║                         <a href="./DSP/README.md"><strong>STREAMING DSP</strong></a>                         ║
+╟───────────────────────────────────────────────────────────────╢
+║      Acquisition  →  Spectral features  →  Rolling sums       ║
+╚═══════════════════════════════╤═══════════════════════════════╝
+                                │ SPI + data ready
+                                ▼
+╔═══════════════════════════════╧═══════════════════════════════╗
+║                              <a href="./MCU/README.md"><strong>MCU</strong></a>                              ║
+╟───────────────────────────────────────────────────────────────╢
+║    Calibration  →  Leak classification  →  Alarm decision     ║
+╚═══════════════════════════════╤═══════════════════════════════╝
+                                ▼
+                      Wireless notification
 </pre>
 
-## [FPGA Leak Detector](./FPGA/README.md)
+## [Streaming DSP](./DSP/README.md)
 
-GASLEAD collects vibration data at 2 million samples per second per channel. Our original software made one decision every 30 seconds, after processing 60 million samples.
+The original acquisition system recorded 2 million samples per second per channel. Our software made one decision every 30 seconds, after processing 60 million samples.
 
-I designed the FPGA pipeline to update a 250 ms measurement every 31.25 ms. Each update replaces one of eight frames. The [revised detector](./FPGA/README.md#fpga-architecture) measures two frequency bands. The [original accumulators and alarm logic](./FPGA/old/README.md) provide a single-band reference.
+At that rate, each DSP frame represents 62,500 incoming samples. The MCU can read the first frame while the DSP collects the next one. Keeping the measurements available even when the pipe is quiet gives us a baseline for comparison.
 
-| Design parameter | Target |
+| Design parameter | Research target |
 |---|---:|
-| FPGA | Xilinx Virtex-7 |
-| Clock frequency | 100 MHz |
-| Input sampling rate | 2 MS/s |
+| FPGA clock | 100 MHz |
+| Acquisition rate | 2 MS/s |
 | Decimated sampling rate | 16 kS/s |
 | Frequency bands | 250–500 Hz and 2–4 kHz |
-| Measurement update rate | 32 Hz |
-| Valve opening to first alarm | Under 1 s |
+| Rolling window | 250 ms |
+| Feature updates | 32 per second |
 
-**[View the FPGA architecture, individual RTL modules and verification results →](./FPGA/README.md)**
+The [sample validator](./DSP/spi-receiver/sample-validator/README.md) is implemented and tested. The remaining stages are documented in the [DSP architecture](./DSP/README.md#dsp-architecture). The [original accumulator designs](./DSP/old/README.md) remain available for comparison.
 
-## [Programmable ASIC](./ASIC/README)
+## [Microcontroller](./MCU/README.md)
+
+I want to be able to change the leak classifier without resynthesizing the FPGA. The MCU reads the measurements over SPI and handles calibration, classification and wireless notification.
+
+The [GASLEAD-NODE prototype](https://github.com/Enoch36Yi/GASLEAD-NODE/tree/main/hardware) uses a Pico 2 W for acquisition and processing. It gives us a lower-cost design to compare against the dedicated DSP.
+
+## [Programmable ASIC](./ASIC/README.md)
 
 I can open the same valve twice, but I can’t reproduce every vibration the accelerometer picked up the first time.
 
-I’m developing the ASIC to emulate the ADC over SPI. A host computer supplies the recorded samples, so I can run the same recording through the FPGA after each design change. I can also introduce a communication error at a specific sample and trace its effect on the detector.
+I’m developing the programmable ASIC to emulate the ADC so I can replay the same samples after each design change. This is a separate project for [Jane Street’s Protocol Emulator ASIC Competition](https://blog.janestreet.com/protocol-emulator-asic-competition/).
 
-The ASIC is a separate development effort for [Jane Street’s Protocol Emulator ASIC Competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). Replaying GASLEAD recordings is one application of the general-purpose emulator.
+## From FPGA to ASIC
+
+The FPGA is the research platform. Once the signal processing is verified, a dedicated DSP ASIC could take its place alongside a low-cost wireless MCU.
+
+```text
+Vibration sensor  →  DSP with analog front end and ADC  →  Wireless MCU
+```
+
+With our analog sensor, the three-block design requires an analog front end and ADC inside the DSP package. A digital sensor could provide those functions instead. The current Verilog starts at the digital interface. The protocol emulator stays on the bench.
 
 ## Development Environment
 
 | Component | Technology |
 |---|---|
-| FPGA design | Verilog |
+| DSP design | Verilog |
 | FPGA synthesis and implementation | AMD Vivado 2026.1 |
-| ASIC design | Hardcaml / OCaml |
-| ASIC target process | IHP 130 nm CMOS5L |
+| Protocol emulator design | Hardcaml / OCaml |
+| Protocol emulator target process | IHP 130 nm CMOS5L |
 | RTL simulation | Vivado XSim, Icarus Verilog |
 | Signal processing reference | Python |

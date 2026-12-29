@@ -7,7 +7,7 @@
 
 ## Design
 
-The [top-level module](./leak_detector_top.v) connects the stages in the [FPGA leak detector](../README.md#fpga-architecture). For the first integration test, the testbench supplies a known sample sequence in place of the [2–4 kHz bandpass filter](../bandpass-filter/README.md).
+The [proposed wrapper](./leak_detector_top.v) connects the stages in the [FPGA leak detector](../README.md#fpga-architecture). For the first integration test, the testbench supplies a known sample sequence in place of the [2–4 kHz bandpass filter](../bandpass-filter/README.md).
 
 The wrapper and [integration testbench](./leak_detector_top_tb.v) are placeholders. The four modules below share `clk` and an active-high synchronous reset, `rst`.
 
@@ -18,7 +18,7 @@ The wrapper and [integration testbench](./leak_detector_top_tb.v) are placeholde
 | Frame Accumulator | `frame_energy[31:0]` | `frame_valid` | [Rolling Accumulator](../rolling-accumulator/README.md) |
 | Rolling Accumulator | `rolling_energy[34:0]` | `rolling_valid` | [Leak Detector FSM](../leak-detector-fsm/README.md) |
 
-Both the energy accumulator and the rolling accumulator have an output called `energy_valid`. The first pulses every four accepted samples. The wrapper uses a separate wire, `rolling_valid`, to connect the rolling accumulator’s `energy_valid` output to the FSM’s `energy_valid` input.
+Both the energy accumulator and the rolling accumulator have an output called `energy_valid`. The first pulses every four accepted samples. The proposed wrapper uses a separate wire, `rolling_valid`, to connect the rolling accumulator’s `energy_valid` output to the FSM’s `energy_valid` input.
 
 ## Verification
 

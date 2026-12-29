@@ -2,7 +2,7 @@
 
 A repeated SPI read would count the same vibration sample twice. The [validator](./sample_validator.v) checks the 32-bit conversion ID, so two consecutive samples with identical amplitudes still pass.
 
-Test bench was partially automated using AI.
+I used AI to automate part of the testbench.
 
 ## Design
 
@@ -44,4 +44,4 @@ Vivado 2026.1, Virtex-7 `xc7vx485tffg1157-1`, [100 MHz clock](./sample_validator
 
 Timing covers internal register paths in an out-of-context build using `BUFGCTRL_X0Y0` as the clock source. The parent design supplies interface delays and board constraints.
 
-[FPGA architecture](../../README.md#fpga-architecture)
+[SPI receiver](../README.md) · [DSP architecture](../../README.md#dsp-architecture)

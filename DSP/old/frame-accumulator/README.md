@@ -34,7 +34,9 @@ The 32-bit accumulator accommodates the maximum possible sum of 128 unsigned 25-
 
 ## Verification
 
-A local RTL simulation covered every supported frame size. Tests included consecutive valid inputs, gaps within a frame, maximum input values and synchronous resets during accumulation.
+The [included testbench](./frame_accumulator_tb.v) sets `FRAME_SIZE=4` and checks 1,000 randomized frames after the directed tests.
+
+A separate local RTL simulation covered every supported frame size. Tests included consecutive valid inputs, gaps within a frame, maximum input values and synchronous resets during accumulation.
 
 - 128 frame configurations tested.
 - 1,000 clock cycles per configuration.

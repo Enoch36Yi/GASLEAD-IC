@@ -1,11 +1,11 @@
 # Superseded Designs
 
-This directory preserves the original four Verilog modules and their testbenches. I use them to compare frame timing, arithmetic and alarm behavior with the [revised FPGA leak detector](../README.md).
+This directory preserves the original four Verilog modules and their testbenches. I use them to compare frame timing, arithmetic and alarm behavior with the [streaming DSP](../README.md).
 
 ## FPGA Architecture
 
 <pre>
-                      ADC / <a href="../../README.md#programmable-asic">Emulated ADC</a>
+                      ADC / <a href="../../ASIC/README.md">Emulated ADC</a>
                                │ SPI
                                ▼
 ╔══════════════════════════════╧══════════════════════════════╗
@@ -55,13 +55,13 @@ The original design specified 16 kS/s at the filter input. The [revised decimato
 |---|---|---|
 | Four samples per energy value, 125 values per frame | [Combined accumulator](../energy-frame/README.md) | No downstream module uses the intermediate four-sample sums. A single accumulator can produce the same frame total. |
 | Energy in the 2–4 kHz band | [Two-band spectral power](../band-power/README.md) | The upper band alone missed all five small-leak recordings in the replay. |
-| Two consecutive rolling measurements | [Separated windows](../evidence/README.md) | Adjacent windows share 3,500 of 4,000 samples. One impulse can trigger both readings. |
+| Two consecutive rolling measurements | [Separated windows](../preliminary-detector/README.md) | Adjacent windows share 3,500 of 4,000 samples. One impulse can trigger both readings. |
 
 The combined accumulator is a separate time-domain comparison. The spectral path computes power directly from decimated samples.
 
 ## System Verification
 
-Each module has a self-checking testbench. The three accumulators also ran together for 13,000 simulated clock cycles. The rolling sum and valid signal matched the reference model on every cycle, including input gaps and resets.
+Each of the four implemented modules has a self-checking testbench. The three accumulators also ran together for 13,000 simulated clock cycles. The rolling sum and valid signal matched the reference model on every cycle, including input gaps and resets.
 
 One test shows why the alarm rule matters. With all other samples set to zero, a single sample of 32 at position 3,750 contributed 1,024 to two consecutive windows. The FSM asserted the alarm on the second reading. The thresholds of 1,000 and 700 are simulation settings.
 
