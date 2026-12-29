@@ -7,7 +7,7 @@
 
 ## Design
 
-The DSP accepts conversion data and publishes one feature record per complete frame. A slow MCU read must never stall the ADC receiver. The [original wrapper](../old/top-level/README.md) describes the earlier single-band design.
+The DSP accepts conversion data and publishes one feature record per complete frame. A slow MCU read must never stall the ADC receiver. The [original wrapper](../../old-code/top-level/README.md) describes the earlier single-band design.
 
 ### Module Map
 
@@ -16,7 +16,7 @@ The validator links to the existing Verilog. The remaining filenames describe th
 | Stage | Verilog | Output |
 |---|---|---|
 | [SPI Receiver](../spi-receiver/README.md) | `spi_receiver.v` | Sample, conversion ID, word valid and overrun |
-| [Sample Validator](../spi-receiver/sample-validator/README.md) | [`sample_validator.v`](../spi-receiver/sample-validator/sample_validator.v) | Accepted sample, ID, valid and discontinuity |
+| [Sample Validator](../sample-validator/README.md) | [`sample_validator.v`](../sample-validator/sample_validator.v) | Accepted sample, ID, valid and discontinuity |
 | [CIC Decimator](../decimator/README.md) | `cic_decimator.v` | 80 kS/s stream |
 | [Compensation FIR](../compensation-fir/README.md) | `compensation_fir.v` | 16 kS/s stream |
 | [Spectral Power Engine](../band-power/README.md) | `band_power.v` | Selected windowed bins |

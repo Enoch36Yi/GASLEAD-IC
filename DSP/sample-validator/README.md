@@ -6,7 +6,7 @@ I used AI to automate part of the testbench.
 
 ## Design
 
-The [SPI receiver](../README.md) supplies a signed 16-bit sample and its ID on `word_valid`. The validator registers its outputs on the rising edge of `clk`. A synchronous reset takes priority and clears all outputs and history.
+The [SPI receiver](../spi-receiver/README.md) supplies a signed 16-bit sample and its ID on `word_valid`. The validator registers its outputs on the rising edge of `clk`. A synchronous reset takes priority and clears all outputs and history.
 
 | Input | `sample_valid` | `discontinuity` |
 |---|:---:|:---:|
@@ -44,4 +44,4 @@ Vivado 2026.1, Virtex-7 `xc7vx485tffg1157-1`, [100 MHz clock](./sample_validator
 
 Timing covers internal register paths in an out-of-context build using `BUFGCTRL_X0Y0` as the clock source. The parent design supplies interface delays and board constraints.
 
-[SPI receiver](../README.md) · [DSP architecture](../../README.md#dsp-architecture)
+[SPI receiver](../spi-receiver/README.md) · [DSP architecture](../README.md#dsp-architecture)

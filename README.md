@@ -71,7 +71,7 @@ At that rate, each DSP frame represents 62,500 incoming samples. The MCU can rea
 | Rolling window | 250 ms |
 | Feature updates | 32 per second |
 
-The [sample validator](./DSP/spi-receiver/sample-validator/README.md) is implemented and tested. The remaining stages are documented in the [DSP architecture](./DSP/README.md#dsp-architecture). The [original accumulator designs](./DSP/old/README.md) remain available for comparison.
+The [sample validator](./DSP/sample-validator/README.md) is implemented and tested. The remaining stages are documented in the [DSP architecture](./DSP/README.md#dsp-architecture). The [original accumulator designs](./old-code/) remain available for comparison.
 
 ## [Microcontroller](./MCU/README.md)
 

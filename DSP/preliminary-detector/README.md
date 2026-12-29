@@ -16,6 +16,6 @@ The first comparison spans 531.25 ms of continuous frame data. It advances one f
 
 ## Verification
 
-Check a single impulse, sustained elevation in one band and elevation that switches bands. A break in acquisition clears both histories. Compare flags by conversion ID against the [two-band reference rule](../leak-detector-fsm/README.md).
+Check a single impulse, sustained elevation in one band and elevation that switches bands. A break in acquisition clears both histories. Compare flags by conversion ID against the [two-band reference rule](../README.md#two-band-reference-rule).
 
 [Proposed RTL](../top-level/README.md#module-map) · [DSP architecture](../README.md#dsp-architecture)

@@ -7,7 +7,7 @@
 
 ## Design
 
-The [proposed wrapper](./leak_detector_top.v) connects the stages in the [FPGA leak detector](../README.md#fpga-architecture). For the first integration test, the testbench supplies a known sample sequence in place of the [2–4 kHz bandpass filter](../bandpass-filter/README.md).
+The [proposed wrapper](./leak_detector_top.v) connects the stages in the [FPGA leak detector](../../DSP/README.md#original-architecture). For the first integration test, the testbench supplies a known sample sequence in place of the [2–4 kHz bandpass filter](../bandpass-filter/README.md).
 
 The wrapper and [integration testbench](./leak_detector_top_tb.v) are placeholders. The four modules below share `clk` and an active-high synchronous reset, `rst`.
 

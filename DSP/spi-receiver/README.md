@@ -6,7 +6,7 @@
 
 ## Design
 
-The receiver assembles each complete ADC word and passes it to the [sample validator](./sample-validator/README.md) with its conversion ID.
+The receiver assembles each complete ADC word and passes it to the [sample validator](../sample-validator/README.md) with its conversion ID.
 
 The conversion ID follows the acquisition event. A retry keeps its original ID. Incrementing a counter after every SPI read would turn a retry into a new sample.
 
