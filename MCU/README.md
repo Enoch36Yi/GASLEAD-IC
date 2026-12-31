@@ -1,3 +1,5 @@
+## Patent pending so sources cannot be directly shared yet
+
 # Microcontroller
 
 We compared **seven anomaly detectors** across **53 recordings** of pipe vibration. A detector using just **eight thresholds** matched the combined Isolation Forest on every recording. Storing those eight numbers takes **64 bytes** in double precision.
