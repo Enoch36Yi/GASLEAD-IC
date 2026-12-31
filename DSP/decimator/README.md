@@ -19,4 +19,4 @@ A signed 16-bit input needs 19 additional bits of growth. The reference uses 35-
 
 Compare the output against direct convolution for impulses, constant inputs and signed extremes. Check the decimation phase through idle cycles and 32-bit ID rollover. A [discontinuity](../sample-validator/README.md) restarts the filter.
 
-[Proposed RTL](../top-level/README.md#module-map) · [DSP architecture](../README.md#dsp-architecture)
+[RTL](../top-level/README.md#module-map) · [DSP architecture](../README.md#dsp-architecture)
